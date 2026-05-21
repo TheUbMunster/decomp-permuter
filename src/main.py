@@ -318,14 +318,20 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
     name_counts: Dict[str, int] = {}
     for d in options.directories:
         heartbeat()
+        # On Windows, allow compile.ps1 as an alternative to compile.sh.
         compile_cmd = os.path.join(d, "compile.sh")
+        if not os.path.isfile(compile_cmd) and os.name == "nt":
+            ps1 = os.path.join(d, "compile.ps1")
+            if os.path.isfile(ps1):
+                compile_cmd = ps1
         target_o = os.path.join(d, "target.o")
         base_c = os.path.join(d, "base.c")
         for fname in [compile_cmd, target_o, base_c]:
             if not os.path.isfile(fname):
                 print(f"Missing file {fname}", file=sys.stderr)
                 sys.exit(1)
-        if not os.stat(compile_cmd).st_mode & 0o100:
+        if os.name != "nt" and not os.stat(compile_cmd).st_mode & 0o100:
+            # Skip on Windows — POSIX exec bit isn't tracked there.
             print(f"{compile_cmd} must be marked executable.", file=sys.stderr)
             sys.exit(1)
 

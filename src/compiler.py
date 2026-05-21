@@ -1,4 +1,5 @@
 from typing import Optional
+import os
 import tempfile
 import subprocess
 import shutil
@@ -40,8 +41,16 @@ class Compiler:
 
         try:
             stderr = 2 if show_errors else subprocess.DEVNULL
+            # Windows can't directly execute .sh or .ps1 files; prefix
+            # with the appropriate shell.
+            cmd = [self.compile_cmd, c_name, "-o", o_name]
+            if os.name == "nt":
+                if self.compile_cmd.endswith(".sh"):
+                    cmd = ["bash"] + cmd
+                elif self.compile_cmd.endswith(".ps1"):
+                    cmd = ["powershell", "-NoProfile", "-File"] + cmd
             subprocess.check_call(
-                [self.compile_cmd, c_name, "-o", o_name],
+                cmd,
                 stdout=stderr,
                 stderr=stderr,
             )

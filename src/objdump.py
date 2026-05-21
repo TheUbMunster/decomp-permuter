@@ -212,6 +212,8 @@ MIPS_SETTINGS: ArchSettings = ArchSettings(
         "mips-linux-gnu-objdump",
         "mips64-linux-gnu-objdump",
         "mips64-elf-objdump",
+        "mipsel-none-elf-objdump",   # added: pcsx-redux mips toolchain on Windows
+        "mipsel-linux-gnu-objdump",  # added: apt binutils on Linux
     ],
     arguments=["-drz", "-m", "mips:4300"],
     branch_likely_instructions=MIPS_BRANCH_LIKELY_INSTRUCTIONS,
